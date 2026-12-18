@@ -1,0 +1,1 @@
+OpenSSL 3.6.0 (mingw-w64-ucrt-x86_64-any, MSYS2 package 3.6.0-1, extracted 2026-12-18)

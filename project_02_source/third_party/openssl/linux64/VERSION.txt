@@ -1,0 +1,1 @@
+OpenSSL 3.6.0 (linux-x86_64, no-shared no-tests no-docs no-apps, build_libs)
