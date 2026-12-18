@@ -1,6 +1,6 @@
 # Thư viện vendor
 
-Toàn bộ thư viện được commit vào thư mục này để **source tự chứa** — máy build chỉ cần compiler + CMake, không phải cài thêm thư viện mật mã nào.
+Toàn bộ thư viện đã commit sẵn trong thư mục này — máy build chỉ cần compiler + CMake, không phải cài thêm thư viện mật mã nào.
 
 ## File nguồn / header-only (dùng chung mọi OS)
 
@@ -10,38 +10,16 @@ Toàn bộ thư viện được commit vào thư mục này để **source tự 
 | `httplib.h` | github.com/yhirose/cpp-httplib (`v0.16.0`) | v0.16.0 | MIT |
 | `json.hpp` | github.com/nlohmann/json (single include) | v3.11.3 | MIT |
 
-## OpenSSL (binary prebuilt theo OS, cùng 1 phiên bản)
-
-Không vendor source OpenSSL; commit sẵn header + thư viện đã build cho từng nền tảng, cùng phiên bản (chốt: 3.5.x).
+## OpenSSL 3.6.0 (header + thư viện, vendor theo OS)
 
 ```
 openssl/
-├── win64/    include/openssl/*.h   lib/libcrypto.a (hoặc libcrypto.dll.a + libcrypto-3-x64.dll)   LICENSE
-└── linux64/  include/openssl/*.h   lib/libcrypto.a                                               LICENSE
+├── win64/    include/openssl/*.h   lib/libcrypto.a + libcrypto.dll.a   LICENSE   VERSION.txt
+└── linux64/  include/openssl/*.h   lib/libcrypto.a                     LICENSE   VERSION.txt
 ```
 
-### Trạng thái vendor
-
-- `third_party/openssl/linux64/`: **đã có sẵn** — OpenSSL 3.6.0, `linux-x86_64`, build từ source 3.6.0 `no-shared no-tests no-docs no-apps`, chỉ gồm header + `libcrypto.a` + `LICENSE` + `VERSION.txt`.
-- `third_party/openssl/win64/`: **cần chạy 1 lần trên máy Windows** bằng `scripts/vendor_openssl_win.sh` (xem dưới).
-
-### Tạo thư mục Win64 (chạy 1 lần trên máy Windows có MSYS2 UCRT64)
-
-```bash
-# trong MSYS2 UCRT64 shell
-pacman -S mingw-w64-ucrt-x86_64-openssl
-bash scripts/vendor_openssl_win.sh   # copy include/openssl, libcrypto*, LICENSE từ /ucrt64
-```
-
-Nếu gói không có `libcrypto.a`: script copy `libcrypto.dll.a` và `bin/libcrypto-3-x64.dll` để đặt cạnh `.exe`.
-
-### Tạo thư mục Linux64 (chạy 1 lần trên máy Ubuntu cùng phiên bản)
-
-```bash
-sudo apt install libssl-dev
-bash scripts/vendor_openssl_linux.sh   # copy /usr/include/openssl, libcrypto.a, LICENSE
-```
-
-Lưu ý: `libcrypto.a` static gắn với phiên bản glibc của máy tạo. Các máy khác chạy bản Ubuntu tương đương/mới hơn thì được; nếu lo, build OpenSSL `no-shared` trên đúng bản Ubuntu lab dùng.
+- `linux64/`: OpenSSL 3.6.0 build từ source (`linux-x86_64`, `no-shared no-tests no-docs no-apps`), gồm header + `libcrypto.a` + `LICENSE`.
+- `win64/`: OpenSSL 3.6.0 trích từ gói MSYS2 `mingw-w64-ucrt-x86_64-openssl-3.6.0-1` (gồm cả `libcrypto.a` static và `libcrypto.dll.a`), kèm `LICENSE`.
+- `cmake --preset dev` tự chọn đúng thư mục theo OS; **không cần làm gì thêm** để build.
 
 Ghi rõ version + nguồn + license vào báo cáo (Apache-2.0 yêu cầu giữ LICENSE khi phân phối lại).

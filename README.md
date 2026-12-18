@@ -90,7 +90,6 @@ Vì sao không dùng Argon2id: ràng buộc "một package crypto duy nhất" �
 │   ├── CMakeLists.txt                 # (bước tiếp theo) 2 target server + cli
 │   ├── CMakePresets.json              # preset dev / release (Ninja)
 │   ├── cmake/                         # module CMake phụ trợ nếu cần
-│   ├── scripts/                       # vendor_openssl_linux.sh / vendor_openssl_win.sh
 │   ├── docs/
 │   │   └── api.md                     # hợp đồng HTTP + JSON dùng chung A/B
 │   ├── third_party/                   # sqlite3.c/h, httplib.h, json.hpp + README nguồn tải
