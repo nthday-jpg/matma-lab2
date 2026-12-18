@@ -78,19 +78,6 @@ OpenSSL là package mật mã duy nhất; **một phiên bản** (chốt 3.5.x) 
 
 Vì sao không dùng Argon2id: ràng buộc "một package crypto duy nhất" → dùng **scrypt** (`EVP_PBE_scrypt`, N=2^15, r=8, p=1) có sẵn trong OpenSSL cho cả password hash (salt + pepper) và dẫn xuất KEK (salt khác). Argon2id được ghi ở mục "Cải tiến tương lai".
 
-### Build trên hai nền tảng (không cần WSL)
-
-Code C++ và CMake giống nhau; chỉ khác binary OpenSSL mà CMake trỏ tới:
-
-| | Ubuntu | Windows native (MSYS2 UCRT64) |
-|---|---|---|
-| Compiler | `g++` (apt `build-essential`) | `g++` trong MSYS2 UCRT64 |
-| OpenSSL | `third_party/openssl/linux64` | `third_party/openssl/win64` |
-| Liên kết | `-lcrypto -lpthread -ldl` | `-lcrypto -lws2_32 -lcrypt32 -lbcrypt` + `-static -static-libgcc -static-libstdc++` → 1 file `.exe` độc lập, không cần DLL |
-| Cách tạo thư mục vendor | `scripts/vendor_openssl_linux.sh` (copy header + `libcrypto.a` từ máy đã cài `libssl-dev`) | `scripts/vendor_openssl_win.sh` (copy từ `C:\msys64\ucrt64` sau khi cài gói `openssl`) |
-
-`CMakeLists.txt` chọn thư mục theo `WIN32`; không gọi `find_package(OpenSSL)` mặc định mà trỏ thẳng vào `third_party/openssl/<os>` để build ra kết quả giống nhau trên mọi máy. Nếu gói MSYS2 không có `libcrypto.a`, dùng `libcrypto.dll.a` + copy `libcrypto-3-x64.dll` cạnh exe.
-
 ---
 
 ## 4. Cấu trúc thư mục (draft)
