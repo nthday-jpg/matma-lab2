@@ -153,7 +153,7 @@ password ──scrypt(salt_kek)──► KEK ──AES-GCM──► wrapped_mast
 master key ──AES-GCM──► wrapped_key(note)      (mỗi note một note_key ngẫu nhiên 32B)
 note_key   ──AES-GCM──► ciphertext(nội dung ghi chú, AAD = note_id)
 
-share: X25519(eph_priv, recipient_pub) ──HKDF(salt=share_id)──► session_key
+share: X25519(eph_priv, recipient_pub) ──HKDF(salt=eph_pub, info="noteapp:share:v1")──► session_key
                                                                     └──AES-GCM──► ciphertext trong share
 ```
 
