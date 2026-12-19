@@ -1,5 +1,8 @@
 #include "crypto/crypto.hpp"
 
+#include <openssl/rand.h>
+
+#include <climits>
 #include <string>
 
 // TODO(B): cài đặt toàn bộ wrapper OpenSSL theo docs/api.md §1.4–§1.6.
@@ -10,8 +13,19 @@ void secure_zero(void* ptr, std::size_t len) {
   while (len-- > 0) *p++ = 0;
 }
 
-bool random_bytes(std::uint8_t*, std::size_t) { return false; }
-Key32 random_key() { return {}; }
+bool random_bytes(std::uint8_t* out, std::size_t len) {
+  if (len == 0) return true;
+  if (out == nullptr || len > static_cast<std::size_t>(INT_MAX)) return false;
+  return RAND_bytes(out, static_cast<int>(len)) == 1;
+}
+
+Key32 random_key() {
+  Key32 key{};
+  if (!random_bytes(key.data(), key.size())) {
+    secure_zero(key.data(), key.size());
+  }
+  return key;
+}
 
 std::string random_hex(std::size_t byte_len) {
   if (byte_len == 0) return {};
