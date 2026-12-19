@@ -8,7 +8,7 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 - Mọi body là JSON UTF-8 (`Content-Type: application/json`). Response thành công không có body thì trả `204` rỗng.
 - Trường nhị phân mã hóa **base64 chuẩn** (RFC 4648 §4, bảng chữ `A-Z a-z 0-9 + /`, có padding `=`).
   - Server/client **từ chối** chuỗi sai bảng chữ, sai padding hoặc độ dài decode không khớp ràng buộc bên dưới.
-  - Khi `id` xuất hiện trong path URL, phải percent-encode (`+` → `%2B`, `/` → `%2F`, `=` → `%3D`); phía nhận percent-decode trước khi dùng.
+- `id` của note/share dùng **hex thường** (`[0-9a-f]`), không dùng base64, nên an toàn khi đặt trong path URL.
 - Thời gian (`created_at`, `expires_at`, `iat`, `exp`) là **số nguyên Unix epoch seconds UTC**.
 - Sai JSON / thiếu trường / sai kiểu / sai độ dài / giá trị ngoài miền → `400 E_BAD_REQUEST`.
 - Lỗi trả `{"error": {"code": "E_...", "message": "..."}}` với HTTP status tương ứng.
@@ -25,8 +25,8 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 | `aad` | base64 của AAD bytes; tối đa 512 byte sau decode |
 | `ciphertext` | base64; sau decode tối thiểu 16 byte (GCM tag) và tối đa **10 MiB** cho note/share |
 | `wrapped_master`, `wrapped_priv`, `wrapped_key` | base64 của đúng **60 byte** (`nonce 12 || ciphertext 32 || tag 16`, xem §1.5) |
-| `id` của note | base64 của đúng **16 byte** ngẫu nhiên client sinh (24 ký tự) |
-| `id` của share | base64 của đúng **16 byte** ngẫu nhiên **server sinh** (24 ký tự) |
+| `id` của note | hex của đúng **16 byte** ngẫu nhiên client sinh (32 ký tự) |
+| `id` của share | hex của đúng **16 byte** ngẫu nhiên **server sinh** (32 ký tự) |
 | `max_views` | số nguyên `1..1000`; bỏ trống khi `POST /api/shares` thì mặc định **1** |
 | `views` | server quản lý, bắt đầu từ 0 |
 
@@ -68,7 +68,7 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 
 | Dữ liệu | AAD |
 |---|---|
-| Nội dung note | `note_id` (chuỗi id dạng base64, đúng như README) |
+| Nội dung note | `note_id` (chuỗi id dạng hex, đúng như README) |
 | Nội dung share | `"noteapp:share:" + note_id` |
 | `wrapped_master` | `"noteapp:wrap:master"` |
 | `wrapped_priv` | `"noteapp:wrap:priv"` |

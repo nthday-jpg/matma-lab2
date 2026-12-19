@@ -28,8 +28,11 @@ struct JwtClaims {
 std::string hash_password(std::string_view password, std::string_view salt_pw_b64,
                           std::string_view pepper);
 
-// base64 của len byte ngẫu nhiên (salt_pw, share_id).
+// base64 của len byte ngẫu nhiên (salt_pw).
 std::string random_token_b64(std::size_t len);
+
+// hex của len byte ngẫu nhiên (share_id).
+std::string random_token_hex(std::size_t len);
 
 // JWT HS256 theo docs/api.md §1.3.
 std::string sign_jwt(const ServerConfig& cfg, const JwtClaims& claims);

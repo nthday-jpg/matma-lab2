@@ -51,7 +51,8 @@ add_executable(noteapp-server
   src/server/main.cpp
   src/server/api.cpp
   src/server/auth.cpp
-  src/server/db.cpp)
+  src/server/db.cpp
+  src/crypto/crypto.cpp)
 target_include_directories(noteapp-server PRIVATE include/server)
 target_link_libraries(noteapp-server PRIVATE common sqlite3 openssl_crypto)
 

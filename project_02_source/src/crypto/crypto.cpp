@@ -1,5 +1,7 @@
 #include "crypto/crypto.hpp"
 
+#include <string>
+
 // TODO(B): cài đặt toàn bộ wrapper OpenSSL theo docs/api.md §1.4–§1.6.
 
 void secure_zero(void* ptr, std::size_t len) {
@@ -10,6 +12,21 @@ void secure_zero(void* ptr, std::size_t len) {
 
 bool random_bytes(std::uint8_t*, std::size_t) { return false; }
 Key32 random_key() { return {}; }
+
+std::string random_hex(std::size_t byte_len) {
+  if (byte_len == 0) return {};
+  Bytes bytes(byte_len);
+  if (!random_bytes(bytes.data(), bytes.size())) return {};
+
+  static constexpr char kHex[] = "0123456789abcdef";
+  std::string out(byte_len * 2, '0');
+  for (std::size_t i = 0; i < byte_len; ++i) {
+    out[2 * i] = kHex[bytes[i] >> 4];
+    out[2 * i + 1] = kHex[bytes[i] & 0x0F];
+  }
+  secure_zero(bytes.data(), bytes.size());
+  return out;
+}
 
 bool scrypt(std::string_view, const std::uint8_t*, std::size_t, Key32&) { return false; }
 

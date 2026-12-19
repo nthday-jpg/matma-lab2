@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -21,6 +22,10 @@ void secure_zero(void* ptr, std::size_t len);
 
 bool random_bytes(std::uint8_t* out, std::size_t len);
 Key32 random_key();
+
+// Chuỗi hex thường (2 ký tự/byte) của byte_len byte ngẫu nhiên.
+// Dùng cho note_id/share_id; trả rỗng nếu random_bytes thất bại.
+std::string random_hex(std::size_t byte_len);
 
 // scrypt(password, salt) -> 32 byte (KEK hoặc password hash tùy phía gọi).
 bool scrypt(std::string_view password, const std::uint8_t* salt, std::size_t salt_len,
