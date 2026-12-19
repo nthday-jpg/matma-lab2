@@ -24,11 +24,11 @@ struct JwtClaims {
   std::int64_t expires_at = 0;
 };
 
-// base64url(scrypt(password || pepper, salt_pw_b64, N=32768, r=8, p=1, dkLen=32)).
+// base64(scrypt(password || pepper, salt_pw_b64, N=32768, r=8, p=1, dkLen=32)).
 std::string hash_password(std::string_view password, std::string_view salt_pw_b64,
                           std::string_view pepper);
 
-// base64url của len byte ngẫu nhiên (salt_pw, share_id).
+// base64 của len byte ngẫu nhiên (salt_pw, share_id).
 std::string random_token_b64(std::size_t len);
 
 // JWT HS256 theo docs/api.md §1.3.

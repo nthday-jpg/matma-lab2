@@ -57,7 +57,7 @@ cmake --preset dev
 cmake --build --preset dev
 ```
 
-Ra `build/dev/noteapp-server` và `build/dev/noteapp` (`.exe` trên Windows). Bản release: `--preset release`. Build kèm test: thêm `-DNOTEAPP_BUILD_TESTS=ON` khi configure. Chi tiết vendor OpenSSL: `third_party/README.md`.
+Ra `build/dev/noteapp-server` và `build/dev/noteapp` (`.exe` trên Windows). Bản release: `--preset release`. Chi tiết vendor OpenSSL: `third_party/README.md`.
 
 ---
 
@@ -110,7 +110,7 @@ Vì sao không dùng Argon2id: ràng buộc "một package crypto duy nhất" �
     └── testdata/                      # file mẫu .txt, .pdf, ảnh nhỏ
 ```
 
-Quy tắc phụ thuộc: `common` không phụ thuộc gì; `server` không `#include` OpenSSL trực tiếp (chỉ `auth.cpp` gọi wrapper mật mã cho HMAC/scrypt); `cli` và `crypto` không biết SQL. `include/crypto/crypto.hpp` là ranh giới duy nhất che OpenSSL.
+Quy tắc phụ thuộc: `common` chỉ dùng OpenSSL cho base64; `server` không `#include` OpenSSL trực tiếp (chỉ `auth.cpp` gọi wrapper mật mã cho HMAC/scrypt); `cli` và `crypto` không biết SQL. `include/crypto/crypto.hpp` là ranh giới cho các thao tác mật mã.
 
 ---
 

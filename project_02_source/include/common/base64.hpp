@@ -8,12 +8,12 @@
 
 using Bytes = std::vector<std::uint8_t>;
 
-// base64url KHÔNG padding (RFC 4648 §5).
-std::string base64url_encode(const Bytes& data);
-std::string base64url_encode(std::string_view text);
+// Base64 chuẩn RFC 4648 §4 (bảng chữ A-Z a-z 0-9 + /, có padding '=').
+std::string base64_encode(const Bytes& data);
+std::string base64_encode(std::string_view text);
 
-// Trả false nếu có '=', khoảng trắng, ký tự ngoài bảng chữ,
-// hoặc các bit thừa cuối khác 0.
-bool base64url_decode(std::string_view text, Bytes& out);
+// Trả false nếu độ dài không phải bội số 4, có ký tự ngoài bảng chữ,
+// hoặc '=' không nằm ở cuối / nhiều hơn 2 ký tự.
+bool base64_decode(std::string_view text, Bytes& out);
 
-bool is_valid_base64url(std::string_view text);
+bool is_valid_base64(std::string_view text);

@@ -15,7 +15,7 @@ constexpr const char* E_NOT_FOUND = "E_NOT_FOUND";
 constexpr const char* E_CONFLICT = "E_CONFLICT";
 constexpr const char* E_EXPIRED = "E_EXPIRED";
 
-// Kích thước byte thô sau khi decode base64url — xem docs/api.md §1.1.
+// Kích thước byte thô sau khi decode base64 — xem docs/api.md §1.1.
 constexpr std::size_t SALT_LEN = 16;
 constexpr std::size_t PUBKEY_LEN = 32;
 constexpr std::size_t NONCE_LEN = 12;

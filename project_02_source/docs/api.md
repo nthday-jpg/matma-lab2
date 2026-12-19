@@ -6,9 +6,9 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 ## 1. Quy ước chung
 
 - Mọi body là JSON UTF-8 (`Content-Type: application/json`). Response thành công không có body thì trả `204` rỗng.
-- Trường nhị phân mã hóa **base64url không padding** (RFC 4648 §5, bảng chữ `A-Z a-z 0-9 - _`).
-  - Server/client **từ chối** chuỗi có `=`, khoảng trắng, ký tự ngoài bảng chữ hoặc độ dài decode không khớp ràng buộc bên dưới.
-  - Encode phải chuẩn tắc (canonical): các bit thừa cuối phải bằng 0; decode không chuẩn tắc coi là `E_BAD_REQUEST`.
+- Trường nhị phân mã hóa **base64 chuẩn** (RFC 4648 §4, bảng chữ `A-Z a-z 0-9 + /`, có padding `=`).
+  - Server/client **từ chối** chuỗi sai bảng chữ, sai padding hoặc độ dài decode không khớp ràng buộc bên dưới.
+  - Khi `id` xuất hiện trong path URL, phải percent-encode (`+` → `%2B`, `/` → `%2F`, `=` → `%3D`); phía nhận percent-decode trước khi dùng.
 - Thời gian (`created_at`, `expires_at`, `iat`, `exp`) là **số nguyên Unix epoch seconds UTC**.
 - Sai JSON / thiếu trường / sai kiểu / sai độ dài / giá trị ngoài miền → `400 E_BAD_REQUEST`.
 - Lỗi trả `{"error": {"code": "E_...", "message": "..."}}` với HTTP status tương ứng.
@@ -19,14 +19,14 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 |---|---|
 | `username` | 3–32 ký tự, chỉ `[A-Za-z0-9_.-]`, phân biệt hoa thường, không đổi sau khi đăng ký |
 | `password` | 8–128 byte UTF-8, không chứa NUL |
-| `salt_kek`, `salt_pw` | base64url của đúng **16 byte** (22 ký tự) |
-| `pubkey`, `eph_pub` | base64url của đúng **32 byte** X25519 public key (43 ký tự) |
-| `nonce` | base64url của đúng **12 byte** (16 ký tự) |
-| `aad` | base64url của AAD bytes; tối đa 512 byte sau decode |
-| `ciphertext` | base64url; sau decode tối thiểu 16 byte (GCM tag) và tối đa **10 MiB** cho note/share |
-| `wrapped_master`, `wrapped_priv`, `wrapped_key` | base64url của đúng **60 byte** (`nonce 12 || ciphertext 32 || tag 16`, xem §1.5) |
-| `id` của note | base64url của đúng **16 byte** ngẫu nhiên client sinh (22 ký tự) |
-| `id` của share | base64url của đúng **16 byte** ngẫu nhiên **server sinh** (22 ký tự) |
+| `salt_kek`, `salt_pw` | base64 của đúng **16 byte** (24 ký tự) |
+| `pubkey`, `eph_pub` | base64 của đúng **32 byte** X25519 public key (44 ký tự) |
+| `nonce` | base64 của đúng **12 byte** (16 ký tự) |
+| `aad` | base64 của AAD bytes; tối đa 512 byte sau decode |
+| `ciphertext` | base64; sau decode tối thiểu 16 byte (GCM tag) và tối đa **10 MiB** cho note/share |
+| `wrapped_master`, `wrapped_priv`, `wrapped_key` | base64 của đúng **60 byte** (`nonce 12 || ciphertext 32 || tag 16`, xem §1.5) |
+| `id` của note | base64 của đúng **16 byte** ngẫu nhiên client sinh (24 ký tự) |
+| `id` của share | base64 của đúng **16 byte** ngẫu nhiên **server sinh** (24 ký tự) |
 | `max_views` | số nguyên `1..1000`; bỏ trống khi `POST /api/shares` thì mặc định **1** |
 | `views` | server quản lý, bắt đầu từ 0 |
 
@@ -34,7 +34,7 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 
 | Code | HTTP | Khi nào |
 |---|---|---|
-| `E_BAD_REQUEST` | 400 | JSON sai, thiếu trường, base64url/độ dài/giá trị không hợp lệ |
+| `E_BAD_REQUEST` | 400 | JSON sai, thiếu trường, base64/độ dài/giá trị không hợp lệ |
 | `E_AUTH` | 401 | Sai mật khẩu / thiếu hoặc sai JWT / JWT hết hạn / sai scheme `Authorization` |
 | `E_FORBIDDEN` | 403 | Không phải chủ note, không đúng recipient, đã revoke, hết lượt xem |
 | `E_NOT_FOUND` | 404 | Không tồn tại user/note/share (hoặc route không tồn tại) |
@@ -45,8 +45,8 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 
 - Thuật toán **HS256** (HMAC-SHA256). Header cố định `{"alg":"HS256","typ":"JWT"}`.
 - Payload: `{"sub":"<username>","uid":<user_id>,"iat":<now>,"exp":<now+ttl>}`.
-- Token = `base64url(header) . base64url(payload) . base64url(sig)` (không padding).
-  Chữ ký tính trên đúng chuỗi `base64url(header) + "." + base64url(payload)`.
+- Token = `base64(header) . base64(payload) . base64(sig)`.
+  Chữ ký tính trên đúng chuỗi `base64(header) + "." + base64(payload)`.
 - `Authorization: Bearer <token>` (scheme so sánh không phân biệt hoa thường).
   Thiếu token, sai chữ ký, sai `alg`/`typ`, hết hạn (`exp <= now`), `sub` không còn trong DB → `401 E_AUTH`.
 - `iat`/`exp` là Unix epoch seconds. `uid` là khóa nội bộ của bảng `users` (không trả ra API).
@@ -54,7 +54,7 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 ### 1.4. Mật khẩu, scrypt và KEK
 
 - Tham số scrypt cố định cho cả hai chỗ: **N = 2^15 = 32768, r = 8, p = 1, dkLen = 32**, `maxmem = 64 MiB`.
-- **Password hash (server):** `pass_hash = base64url(scrypt(password_utf8 || pepper_utf8, salt_pw, ...))`.
+- **Password hash (server):** `pass_hash = base64(scrypt(password_utf8 || pepper_utf8, salt_pw, ...))`.
   - `salt_pw` 16 byte do server sinh ngẫu nhiên lúc register.
   - So sánh `pass_hash` theo kiểu constant-time.
 - **KEK (client):** `KEK = scrypt(password_utf8, salt_kek, ...)` — **không** trộn pepper.
@@ -68,14 +68,14 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 
 | Dữ liệu | AAD |
 |---|---|
-| Nội dung note | `note_id` (chuỗi id dạng base64url, đúng như README) |
+| Nội dung note | `note_id` (chuỗi id dạng base64, đúng như README) |
 | Nội dung share | `"noteapp:share:" + note_id` |
 | `wrapped_master` | `"noteapp:wrap:master"` |
 | `wrapped_priv` | `"noteapp:wrap:priv"` |
 | `wrapped_key` | `"noteapp:wrap:note:" + note_id` |
 
-- Với note/share, field `aad` gửi lên server là `base64url(UTF-8 của AAD ở bảng trên)`; server lưu nguyên và trả lại khi đọc.
-- Với khóa đã bọc (`wrapped_master`, `wrapped_priv`, `wrapped_key`): một chuỗi base64url của blob
+- Với note/share, field `aad` gửi lên server là `base64(UTF-8 của AAD ở bảng trên)`; server lưu nguyên và trả lại khi đọc.
+- Với khóa đã bọc (`wrapped_master`, `wrapped_priv`, `wrapped_key`): một chuỗi base64 của blob
   `nonce[12] || ciphertext[32] || tag[16]` (tổng 60 byte), plaintext là khóa 32 byte.
 - Khóa master, private key X25519, note key, session key đều là **32 byte**.
 - Hủy (zero hóa) mọi khóa/plaintext tạm sau khi dùng xong.
@@ -195,9 +195,9 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
   "server_url": "http://127.0.0.1:8080",
   "token": "<JWT>",
   "username": "<username>",
-  "salt_kek": "<base64url>",
-  "wrapped_master": "<base64url>",
-  "wrapped_priv": "<base64url>"
+  "salt_kek": "<base64>",
+  "wrapped_master": "<base64>",
+  "wrapped_priv": "<base64>"
 }
 ```
 

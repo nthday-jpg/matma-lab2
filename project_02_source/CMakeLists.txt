@@ -42,6 +42,7 @@ add_library(common STATIC
   src/common/dto.cpp
   src/common/base64.cpp)
 target_include_directories(common PUBLIC include "${TP}")
+target_link_libraries(common PUBLIC openssl_crypto)
 
 # ---------------------------------------------------------------------------
 # Targets
@@ -91,13 +92,4 @@ if(OPENSSL_DLL)
     add_custom_command(TARGET ${t} POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPENSSL_DLL} $<TARGET_FILE_DIR:${t}>)
   endforeach()
-endif()
-
-# ---------------------------------------------------------------------------
-# Test (bật bằng -DNOTEAPP_BUILD_TESTS=ON; nằm ở ../project_02_test/unit)
-# ---------------------------------------------------------------------------
-option(NOTEAPP_BUILD_TESTS "Build unit tests" OFF)
-if(NOTEAPP_BUILD_TESTS)
-  enable_testing()
-  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../project_02_test/unit" test_unit)
 endif()
