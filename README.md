@@ -97,12 +97,13 @@ Vì sao không dùng Argon2id: ràng buộc "một package crypto duy nhất" �
 │   ├── include/
 │   │   ├── common/                    # dto.hpp, base64.hpp (dùng chung)
 │   │   ├── server/                    # db.hpp, auth.hpp, api.hpp   (A)
-│   │   └── crypto/                    # crypto.hpp                    (B)
+│   │   ├── crypto/                    # crypto.hpp                    (B)
+│   │   └── cli/                       # state.hpp, commands/*.hpp     (B)
 │   └── src/
 │       ├── common/                    # cài đặt DTO/base64
 │       ├── server/                    # db.cpp, auth.cpp, api.cpp, main.cpp (A)
 │       ├── crypto/                    # crypto.cpp — toàn bộ OpenSSL nằm ở đây (B)
-│       └── cli/                       # main.cpp, state.cpp, commands.cpp (B)
+│       └── cli/                       # main.cpp, state.cpp, commands/ (B)
 ├── project_02_report/                 # báo cáo PDF (nộp)
 └── project_02_test/                   # test (nộp)
     ├── unit/                          # test_db/auth (A), test_crypto (B)
@@ -182,9 +183,3 @@ Pepper và `JWT_SECRET` đọc từ biến môi trường, không nằm trong DB
 `POST /api/register`, `POST /api/login`, `GET /api/me`, `GET /api/users/{name}/pubkey`, `POST/GET /api/notes`, `GET/DELETE /api/notes/{id}`, `POST/GET /api/shares`, `GET /api/shares/{id}`, `DELETE /api/shares/{id}`.
 
 Mã lỗi JSON thống nhất: `E_AUTH`, `E_FORBIDDEN`, `E_EXPIRED`, `E_BAD_REQUEST`, `E_NOT_FOUND`, `E_CONFLICT`. JWT chỉ dùng cho phiên đăng nhập; URL tạm thời là `share_id` random 128-bit tra DB.
-
-### 5.6 Phân vai
-
-- **A (server/DB/auth):** `db.*`, `auth.*`, `api.*`, `main.cpp` server, `test_db/auth/api`.
-- **B (crypto/CLI):** `crypto.*`, `cli/*`, `test_crypto`, `test_integration`.
-- Dùng chung: `common/dto.hpp`, `common/base64.hpp`, `docs/api.md`, `third_party/`.

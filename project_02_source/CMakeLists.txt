@@ -58,7 +58,13 @@ target_link_libraries(noteapp-server PRIVATE common sqlite3 openssl_crypto)
 
 add_executable(noteapp
   src/cli/main.cpp
-  src/cli/commands.cpp
+  src/cli/commands/commands.cpp
+  src/cli/commands/commands_auth.cpp
+  src/cli/commands/commands_notes.cpp
+  src/cli/commands/commands_share.cpp
+  src/cli/commands/cli_util.cpp
+  src/cli/commands/api_client.cpp
+  src/cli/commands/crypto_ops.cpp
   src/cli/state.cpp
   src/crypto/crypto.cpp)
 target_include_directories(noteapp PRIVATE include/crypto)

@@ -1,3 +1,3 @@
-#include "commands.hpp"
+#include "cli/commands/commands.hpp"
 
 int main(int argc, char** argv) { return run_cli(argc, argv); }
