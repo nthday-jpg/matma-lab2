@@ -32,8 +32,6 @@ bool read_password(std::string& password, std::string& err);
 
 void zero_string(std::string& s);
 void zero_bytes(Bytes& b);
-bool random_into(std::uint8_t* out, std::size_t len);
-bool random_key_checked(Key32& key);
 bool decode_exact(std::string_view text, std::size_t expected, Bytes& out);
 bool valid_hex_id(const std::string& id);
 

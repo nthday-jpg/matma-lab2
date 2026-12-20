@@ -6,25 +6,6 @@
 
 namespace cli
 {
-bool derive_kek(const State& state, const std::string& password, Key32& out_kek,
-                std::string& err)
-{
-  Bytes salt;
-  if (!decode_exact(state.salt_kek, SALT_LEN, salt))
-  {
-    err = "state file has invalid salt_kek";
-    return false;
-  }
-  const bool ok = scrypt(password, salt.data(), salt.size(), out_kek);
-  zero_bytes(salt);
-  if (!ok)
-  {
-    err = "failed to derive key from password";
-    return false;
-  }
-  return true;
-}
-
 bool unwrap_from_state(const State& state, const std::string& password,
                        const std::string& wrapped_b64, std::string_view aad, Key32& out_key,
                        std::string& err)
@@ -35,10 +16,20 @@ bool unwrap_from_state(const State& state, const std::string& password,
     err = "state file has invalid wrapped key";
     return false;
   }
-  Key32 kek{};
-  if (!derive_kek(state, password, kek, err))
+  Bytes salt;
+  if (!decode_exact(state.salt_kek, SALT_LEN, salt))
   {
     zero_bytes(wrapped);
+    err = "state file has invalid salt_kek";
+    return false;
+  }
+  Key32 kek{};
+  const bool scrypt_ok = scrypt(password, salt.data(), salt.size(), kek);
+  zero_bytes(salt);
+  if (!scrypt_ok)
+  {
+    zero_bytes(wrapped);
+    err = "failed to derive key from password";
     return false;
   }
   const bool ok = unwrap_key(kek, wrapped, aad, out_key);

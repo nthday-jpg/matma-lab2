@@ -33,15 +33,6 @@ bool random_bytes(std::uint8_t* out, std::size_t len)
 }
 
 
-Key32 random_key()
-{
-  Key32 key{};
-  if (!random_bytes(key.data(), key.size()))
-    secure_zero(key.data(), key.size());
-  return key;
-}
-
-
 std::string random_hex(std::size_t byte_len)
 {
   if (byte_len == 0)

@@ -36,7 +36,7 @@ int cmd_add(const Args& args, const std::string& server, std::string& err)
     return 1;
 
   Key32 note_key{};
-  if (!random_key_checked(note_key))
+  if (!random_bytes(note_key.data(), note_key.size()))
   {
     zero_bytes(plaintext);
     err = "failed to generate note key";
@@ -44,7 +44,7 @@ int cmd_add(const Args& args, const std::string& server, std::string& err)
   }
 
   Bytes nonce(NONCE_LEN);
-  if (!random_into(nonce.data(), nonce.size()))
+  if (!random_bytes(nonce.data(), nonce.size()))
   {
     secure_zero(note_key.data(), note_key.size());
     zero_bytes(plaintext);

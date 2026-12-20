@@ -114,21 +114,6 @@ void zero_bytes(Bytes& b)
   b.clear();
 }
 
-bool random_into(std::uint8_t* out, std::size_t len)
-{
-  return random_bytes(out, len);
-}
-
-bool random_key_checked(Key32& key)
-{
-  if (!random_into(key.data(), key.size()))
-  {
-    secure_zero(key.data(), key.size());
-    return false;
-  }
-  return true;
-}
-
 bool decode_exact(std::string_view text, std::size_t expected, Bytes& out)
 {
   return base64_decode(text, out) && out.size() == expected;

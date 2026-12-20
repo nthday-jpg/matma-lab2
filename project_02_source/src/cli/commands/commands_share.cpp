@@ -110,7 +110,7 @@ int cmd_share(const Args& args, const std::string& server, std::string& err)
   {
     err = "failed to derive share session key";
   }
-  else if (!random_into(nonce.data(), nonce.size()))
+  else if (!random_bytes(nonce.data(), nonce.size()))
   {
     err = "failed to generate share nonce";
   }

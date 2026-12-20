@@ -21,7 +21,6 @@ constexpr unsigned long long SCRYPT_MAX_MEM = 64ULL * 1024 * 1024;
 void secure_zero(void* ptr, std::size_t len);
 
 bool random_bytes(std::uint8_t* out, std::size_t len);
-Key32 random_key();
 
 // Chuỗi hex thường (2 ký tự/byte) của byte_len byte ngẫu nhiên.
 // Dùng cho note_id/share_id; trả rỗng nếu random_bytes thất bại.

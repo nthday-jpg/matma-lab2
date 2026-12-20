@@ -58,17 +58,6 @@ std::string hash_password(std::string_view password, std::string_view salt_pw_b6
 }
 
 
-std::string random_token_b64(std::size_t len)
-{
-  Bytes raw(len);
-  if (!random_bytes(raw.data(), raw.size()))
-    return {};
-  std::string out = base64_encode(raw);
-  secure_zero(raw.data(), raw.size());
-  return out;
-}
-
-
 std::string sign_jwt(const ServerConfig& cfg, const JwtClaims& claims)
 {
   const std::string header_b64 = base64_encode(std::string_view(R"({"alg":"HS256","typ":"JWT"})"));

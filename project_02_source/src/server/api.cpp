@@ -57,19 +57,7 @@ bool get_i64(const json& body, const char* key, std::int64_t& out)
   return true;
 }
 
-bool b64_len(std::string_view text, std::size_t expected)
-{
-  Bytes raw;
-  return base64_decode(text, raw) && raw.size() == expected;
-}
-
-bool b64_at_most(std::string_view text, std::size_t max_len)
-{
-  Bytes raw;
-  return base64_decode(text, raw) && raw.size() <= max_len;
-}
-
-bool b64_range(std::string_view text, std::size_t min_len, std::size_t max_len)
+bool b64_valid(std::string_view text, std::size_t min_len, std::size_t max_len)
 {
   Bytes raw;
   return base64_decode(text, raw) && raw.size() >= min_len && raw.size() <= max_len;
@@ -184,15 +172,23 @@ void register_routes(httplib::Server& server, Database& db, const ServerConfig& 
                     !get_str(body, "pubkey", user.pubkey) ||
                     !get_str(body, "wrapped_master", user.wrapped_master) ||
                     !get_str(body, "wrapped_priv", user.wrapped_priv) ||
-                    !b64_len(user.salt_kek, SALT_LEN) || !b64_len(user.pubkey, PUBKEY_LEN) ||
-                    !b64_len(user.wrapped_master, WRAPPED_KEY_LEN) ||
-                    !b64_len(user.wrapped_priv, WRAPPED_KEY_LEN))
+                    !b64_valid(user.salt_kek, SALT_LEN, SALT_LEN) ||
+                    !b64_valid(user.pubkey, PUBKEY_LEN, PUBKEY_LEN) ||
+                    !b64_valid(user.wrapped_master, WRAPPED_KEY_LEN, WRAPPED_KEY_LEN) ||
+                    !b64_valid(user.wrapped_priv, WRAPPED_KEY_LEN, WRAPPED_KEY_LEN))
                 {
                   send_error(res, 400, E_BAD_REQUEST, "invalid account keys");
                   return;
                 }
 
-                user.salt_pw = random_token_b64(SALT_LEN);
+                Bytes salt_pw(SALT_LEN);
+                if (!random_bytes(salt_pw.data(), salt_pw.size()))
+                {
+                  send_error(res, 500, E_BAD_REQUEST, "crypto failure");
+                  return;
+                }
+                user.salt_pw = base64_encode(salt_pw);
+                secure_zero(salt_pw.data(), salt_pw.size());
                 user.pass_hash = hash_password(password, user.salt_pw, cfg.pepper);
                 user.created_at = now_seconds();
                 if (user.salt_pw.empty() || user.pass_hash.empty())
@@ -318,10 +314,10 @@ void register_routes(httplib::Server& server, Database& db, const ServerConfig& 
                     !get_str(body, "ciphertext", note.ciphertext) ||
                     !get_str(body, "aad", note.aad) ||
                     !get_str(body, "wrapped_key", note.wrapped_key) ||
-                    !valid_hex_id(note.id) || !b64_len(note.nonce, NONCE_LEN) ||
-                    !b64_at_most(note.aad, MAX_AAD_LEN) ||
-                    !b64_len(note.wrapped_key, WRAPPED_KEY_LEN) ||
-                    !b64_range(note.ciphertext, GCM_TAG_LEN, MAX_CIPHERTEXT_LEN))
+                    !valid_hex_id(note.id) || !b64_valid(note.nonce, NONCE_LEN, NONCE_LEN) ||
+                    !b64_valid(note.aad, 0, MAX_AAD_LEN) ||
+                    !b64_valid(note.wrapped_key, WRAPPED_KEY_LEN, WRAPPED_KEY_LEN) ||
+                    !b64_valid(note.ciphertext, GCM_TAG_LEN, MAX_CIPHERTEXT_LEN))
                 {
                   send_error(res, 400, E_BAD_REQUEST, "invalid note");
                   return;
@@ -445,10 +441,10 @@ void register_routes(httplib::Server& server, Database& db, const ServerConfig& 
                     !get_str(body, "ciphertext", share.ciphertext) ||
                     !get_str(body, "aad", share.aad) ||
                     !get_i64(body, "expires_at", share.expires_at) ||
-                    !b64_len(share.eph_pub, PUBKEY_LEN) ||
-                    !b64_len(share.nonce, NONCE_LEN) ||
-                    !b64_at_most(share.aad, MAX_AAD_LEN) ||
-                    !b64_range(share.ciphertext, GCM_TAG_LEN, MAX_CIPHERTEXT_LEN))
+                    !b64_valid(share.eph_pub, PUBKEY_LEN, PUBKEY_LEN) ||
+                    !b64_valid(share.nonce, NONCE_LEN, NONCE_LEN) ||
+                    !b64_valid(share.aad, 0, MAX_AAD_LEN) ||
+                    !b64_valid(share.ciphertext, GCM_TAG_LEN, MAX_CIPHERTEXT_LEN))
                 {
                   send_error(res, 400, E_BAD_REQUEST, "invalid share");
                   return;

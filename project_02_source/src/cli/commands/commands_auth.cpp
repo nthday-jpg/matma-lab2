@@ -34,7 +34,7 @@ int cmd_register(const Args& args, const std::string& server, std::string& err)
   }
 
   Bytes salt(SALT_LEN);
-  if (!random_into(salt.data(), salt.size()))
+  if (!random_bytes(salt.data(), salt.size()))
   {
     zero_string(password);
     err = "failed to generate random bytes";
@@ -57,7 +57,7 @@ int cmd_register(const Args& args, const std::string& server, std::string& err)
   Key32 pub{};
   Bytes wrapped_master;
   Bytes wrapped_priv;
-  const bool ok = random_key_checked(master) && x25519_generate(priv, pub) &&
+  const bool ok = random_bytes(master.data(), master.size()) && x25519_generate(priv, pub) &&
                   wrap_key(kek, master, kWrapMasterAad, wrapped_master) &&
                   wrap_key(kek, priv, kWrapPrivAad, wrapped_priv);
 
