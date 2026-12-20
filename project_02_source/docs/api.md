@@ -187,7 +187,7 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 
 ## 4. Client CLI & state file
 
-- Đường dẫn state: biến `NOTEAPP_STATE` nếu có, nếu không là `$HOME/.noteapp/state.json` (Windows: `%USERPROFILE%\.noteapp\state.json`). Quyền file `0600` trên POSIX.
+- Đường dẫn state: biến `NOTEAPP_STATE` nếu có, nếu không là `.noteapp/state.json` (đường dẫn tương đối theo thư mục hiện hành). Quyền file `0600` trên POSIX.
 - Nội dung state JSON:
 
 ```json

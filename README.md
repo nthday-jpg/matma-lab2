@@ -59,6 +59,17 @@ cmake --build --preset dev
 
 Ra `build/dev/noteapp-server` và `build/dev/noteapp` (`.exe` trên Windows). Bản release: `--preset release`. Chi tiết vendor OpenSSL: `third_party/README.md`.
 
+### Chạy test bảo mật
+
+```bash
+cd project_02_source
+cmake --preset dev
+cmake --build --preset dev
+ctest --test-dir build/dev --output-on-failure
+```
+
+Gồm `security-unit` (AES-GCM, wrap key, HKDF, X25519, scrypt, password hash, JWT, base64) và `security-e2e` (sai mật khẩu, sai quyền đọc/xoá, share sai người nhận/hết lượt/revoke/hết hạn, JWT bị sửa, plaintext không nằm trong DB).
+
 ---
 
 ## 3. Package và công cụ
@@ -121,7 +132,7 @@ Quy tắc phụ thuộc: `common` chỉ dùng OpenSSL cho base64; `server` khôn
 
 ```
 ┌────────────────────────────── client (CLI `noteapp`) ──────────────────────────────┐
-│  commands.cpp  ──►  state.cpp (~/.noteapp/state.json: token, server url)           │
+│  commands.cpp  ──►  state.cpp (.noteapp/state.json: token, server url)           │
 │       │                                                                             │
 │       ├──►  crypto.cpp  (OpenSSL)                                                   │
 │       │       · scrypt(password, salt) -> KEK                                       │

@@ -100,3 +100,34 @@ if(OPENSSL_DLL)
       COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPENSSL_DLL} $<TARGET_FILE_DIR:${t}>)
   endforeach()
 endif()
+
+# ---------------------------------------------------------------------------
+# Test bảo mật (project_02_test/) - bật/tắt bằng -DBUILD_TESTING=ON/OFF
+# ---------------------------------------------------------------------------
+include(CTest)
+if(BUILD_TESTING)
+  set(SECURITY_UNIT_TEST
+      "${CMAKE_CURRENT_SOURCE_DIR}/../project_02_test/unit/test_security.cpp")
+  if(EXISTS "${SECURITY_UNIT_TEST}")
+    add_executable(noteapp-security-tests
+      ${SECURITY_UNIT_TEST}
+      src/server/auth.cpp
+      src/crypto/crypto.cpp)
+    target_include_directories(noteapp-security-tests PRIVATE include/server)
+    target_link_libraries(noteapp-security-tests PRIVATE common openssl_crypto)
+    if(MSVC)
+      target_compile_options(noteapp-security-tests PRIVATE /W4 /utf-8)
+    else()
+      target_compile_options(noteapp-security-tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME security-unit COMMAND noteapp-security-tests)
+  endif()
+
+  set(SECURITY_E2E
+      "${CMAKE_CURRENT_SOURCE_DIR}/../project_02_test/integration/security_e2e.sh")
+  if(UNIX AND EXISTS "${SECURITY_E2E}")
+    add_test(NAME security-e2e
+      COMMAND bash "${SECURITY_E2E}" $<TARGET_FILE:noteapp-server> $<TARGET_FILE:noteapp>)
+    set_tests_properties(security-e2e PROPERTIES TIMEOUT 120)
+  endif()
+endif()

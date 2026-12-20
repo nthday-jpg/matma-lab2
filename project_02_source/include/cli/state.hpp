@@ -12,7 +12,7 @@ struct State {
   std::string wrapped_priv;
 };
 
-// NOTEAPP_STATE > $HOME/.noteapp/state.json (%USERPROFILE% trên Windows).
+// NOTEAPP_STATE > .noteapp/state.json (đường dẫn tương đối theo thư mục hiện hành).
 std::string default_state_path();
 bool load_state(const std::string& path, State& out);
 bool save_state(const std::string& path, const State& state);

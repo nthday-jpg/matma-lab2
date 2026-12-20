@@ -46,18 +46,7 @@ std::string default_state_path()
   if (!override_path.empty())
     return override_path;
 
-  std::string home = env_value("HOME");
-#ifdef _WIN32
-  if (home.empty())
-    home = env_value("USERPROFILE");
-#endif
-  if (home.empty())
-    return ".noteapp/state.json";
-
-  std::filesystem::path p(home);
-  p /= ".noteapp";
-  p /= "state.json";
-  return p.string();
+  return ".noteapp/state.json";
 }
 
 
