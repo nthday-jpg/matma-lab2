@@ -202,7 +202,7 @@ Mọi thay đổi ảnh hưởng tới field, format hay thứ tự kiểm tra p
 ```
 
 - **Không** lưu password, KEK, master key, private key, note key hay session key chưa bọc vào state file.
-- Mỗi lệnh cần khóa sẽ hỏi password (nhập ẩn trên terminal), dẫn xuất KEK trong RAM, unwrap khóa cần dùng rồi zero hóa khi thoát. Biến `NOTEAPP_PASSWORD` chỉ dùng cho test/automation.
+- Mỗi lệnh cần khóa sẽ hỏi password trên terminal (hoặc nhận password trực tiếp cho `register`/`login`), dẫn xuất KEK trong RAM, unwrap khóa cần dùng rồi zero hóa khi thoát.
 - Thứ tự ưu tiên server URL: `--server` (nếu lệnh hỗ trợ) > env `NOTEAPP_SERVER` > `server_url` trong state > `http://127.0.0.1:8080`.
 - Quy ước lệnh (xem README): `register`, `login`, `add`, `list`, `get`, `delete`, `share`, `open`, `revoke`.
   - `add <file> [--id <id>]`: không có `--id` thì sinh 16 byte ngẫu nhiên; mỗi note một `note_key` 32 byte ngẫu nhiên.

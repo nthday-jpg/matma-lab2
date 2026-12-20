@@ -10,13 +10,6 @@
 #include <fstream>
 #include <iostream>
 
-#ifndef _WIN32
-#include <termios.h>
-#include <unistd.h>
-#else
-#include <conio.h>
-#endif
-
 namespace cli
 {
 bool Args::has(const std::string& name) const
@@ -40,8 +33,8 @@ void print_usage()
 {
   std::cout
       << "Usage:\n"
-      << "  noteapp register <username> [--server <url>]\n"
-      << "  noteapp login <username> [--server <url>]\n"
+      << "  noteapp register <username> [password] [--server <url>]\n"
+      << "  noteapp login <username> [password] [--server <url>]\n"
       << "  noteapp add <file> [--id <id>] [--server <url>]\n"
       << "  noteapp list [--server <url>]\n"
       << "  noteapp get <id> --out <file> [--server <url>]\n"
@@ -93,52 +86,12 @@ bool parse_args(int argc, char** argv, int start, const std::set<std::string>& v
 
 bool read_password(std::string& password, std::string& err)
 {
-  const char* env = std::getenv("NOTEAPP_PASSWORD");
-  if (env != nullptr)
-  {
-    password = env;
-    if (password.empty())
-    {
-      err = "NOTEAPP_PASSWORD is empty";
-      return false;
-    }
-    return true;
-  }
-
   std::cerr << "Password: " << std::flush;
-#ifdef _WIN32
-  password.clear();
-  int ch = 0;
-  while ((ch = _getch()) != '\r' && ch != '\n')
+  if (!std::getline(std::cin, password))
   {
-    if (ch == '\b' || ch == 127)
-    {
-      if (!password.empty())
-        password.pop_back();
-      continue;
-    }
-    if (ch == 3)
-      std::exit(1);
-    if (ch != 0 && ch != 224)
-      password.push_back(static_cast<char>(ch));
+    err = "failed to read password";
+    return false;
   }
-  std::cerr << '\n';
-#else
-  const bool is_tty = ::isatty(STDIN_FILENO) == 1;
-  termios old_term{};
-  bool echo_disabled = false;
-  if (is_tty && ::tcgetattr(STDIN_FILENO, &old_term) == 0)
-  {
-    termios quiet = old_term;
-    quiet.c_lflag &= static_cast<tcflag_t>(~ECHO);
-    if (::tcsetattr(STDIN_FILENO, TCSANOW, &quiet) == 0)
-      echo_disabled = true;
-  }
-  std::getline(std::cin, password);
-  if (echo_disabled)
-    ::tcsetattr(STDIN_FILENO, TCSANOW, &old_term);
-  std::cerr << '\n';
-#endif
   if (password.empty())
   {
     err = "password is empty";

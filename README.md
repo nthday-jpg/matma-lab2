@@ -24,8 +24,8 @@
 ### Lệnh CLI dự kiến
 
 ```
-noteapp register <username>
-noteapp login <username>
+noteapp register <username> [password]
+noteapp login <username> [password]
 noteapp add <file> [--id <id>]
 noteapp list
 noteapp get <id> --out <file>

@@ -15,16 +15,23 @@ namespace cli
 {
 int cmd_register(const Args& args, const std::string& server, std::string& err)
 {
-  if (args.positional.size() != 1)
+  if (args.positional.size() != 1 && args.positional.size() != 2)
   {
-    err = "usage: noteapp register <username>";
+    err = "usage: noteapp register <username> [password]";
     return 1;
   }
   const std::string& username = args.positional[0];
 
   std::string password;
-  if (!read_password(password, err))
+  if (args.positional.size() == 2)
+    password = args.positional[1];
+  else if (!read_password(password, err))
     return 1;
+  if (password.empty())
+  {
+    err = "password is empty";
+    return 1;
+  }
 
   Bytes salt(SALT_LEN);
   if (!random_into(salt.data(), salt.size()))
@@ -91,16 +98,23 @@ int cmd_register(const Args& args, const std::string& server, std::string& err)
 
 int cmd_login(const Args& args, const std::string& server, std::string& err)
 {
-  if (args.positional.size() != 1)
+  if (args.positional.size() != 1 && args.positional.size() != 2)
   {
-    err = "usage: noteapp login <username>";
+    err = "usage: noteapp login <username> [password]";
     return 1;
   }
   const std::string& username = args.positional[0];
 
   std::string password;
-  if (!read_password(password, err))
+  if (args.positional.size() == 2)
+    password = args.positional[1];
+  else if (!read_password(password, err))
     return 1;
+  if (password.empty())
+  {
+    err = "password is empty";
+    return 1;
+  }
 
   nlohmann::json out;
   const nlohmann::json body = {{"username", username}, {"password", password}};
